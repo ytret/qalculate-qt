@@ -289,7 +289,7 @@ void base_from_string(std::string str, int &base, Number &nbase, bool input_base
 		MathStructure m;
 		eo.approximation = APPROXIMATION_TRY_EXACT;
 		CALCULATOR->beginTemporaryStopMessages();
-		CALCULATOR->calculate(&m, CALCULATOR->unlocalizeExpression(str, eo.parse_options), 350, eo);
+		CALCULATOR->calculate(&m, settings->unlocalizeExpression(str, eo.parse_options), 350, eo);
 		if(CALCULATOR->endTemporaryStopMessages()) {
 			base = BASE_CUSTOM;
 			nbase.clear();
@@ -1756,7 +1756,7 @@ void QalculateWindow::triggerShortcut(int type, const std::string &value) {
 		}
 		case SHORTCUT_TYPE_CONVERT_TO: {
 			ParseOptions pa = settings->evalops.parse_options; pa.base = 10;
-			executeCommand(COMMAND_CONVERT_STRING, true, CALCULATOR->unlocalizeExpression(value, pa));
+			executeCommand(COMMAND_CONVERT_STRING, true, settings->unlocalizeExpression(value, pa));
 			break;
 		}
 		case SHORTCUT_TYPE_CONVERT: {
@@ -3251,7 +3251,7 @@ void QalculateWindow::onOperatorClicked(const QString &str) {
 }
 
 bool last_is_number(std::string str) {
-	str = CALCULATOR->unlocalizeExpression(str, settings->evalops.parse_options);
+	str = settings->unlocalizeExpression(str, settings->evalops.parse_options);
 	CALCULATOR->parseSigns(str);
 	if(str.empty()) return false;
 	return is_not_in(OPERATORS SPACES SEXADOT DOT LEFT_VECTOR_WRAP LEFT_PARENTHESIS COMMAS, str[str.length() - 1]);
@@ -3264,7 +3264,7 @@ void QalculateWindow::onFunctionClicked(MathFunction *f) {
 	}
 	if(!settings->rpn_mode && settings->chain_mode && !expressionEdit->textCursor().hasSelection() && expressionEdit->textCursor().atEnd()) {
 		QString str = expressionEdit->toPlainText();
-		std::string str2 = CALCULATOR->unlocalizeExpression(str.toStdString(), settings->evalops.parse_options);
+		std::string str2 = settings->unlocalizeExpression(str.toStdString(), settings->evalops.parse_options);
 		remove_blanks(str2);
 		size_t par_n = 0, vec_n = 0;
 		for(size_t i = 0; i < str2.length(); i++) {
@@ -4090,7 +4090,7 @@ void QalculateWindow::setOption(std::string str) {
 			eo.parse_options.base = 10;
 			eo.approximation = APPROXIMATION_TRY_EXACT;
 			CALCULATOR->beginTemporaryStopMessages();
-			CALCULATOR->calculate(&m, CALCULATOR->unlocalizeExpression(svalue, eo.parse_options), 500, eo);
+			CALCULATOR->calculate(&m, settings->unlocalizeExpression(svalue, eo.parse_options), 500, eo);
 			if(CALCULATOR->endTemporaryStopMessages()) {
 				v = 0;
 			} else if(m.isInteger() && m.number() >= 2 && m.number() <= 36) {
@@ -5990,7 +5990,7 @@ void QalculateWindow::calculateExpression(bool force, bool do_mathoperation, Mat
 					else to_fixed_fraction = fden;
 				} else if(from_str.empty()) {
 					b_busy--;
-					executeCommand(COMMAND_CONVERT_STRING, true, CALCULATOR->unlocalizeExpression(to_str, settings->evalops.parse_options));
+					executeCommand(COMMAND_CONVERT_STRING, true, settings->unlocalizeExpression(to_str, settings->evalops.parse_options));
 					if(current_expr) setPreviousExpression();
 					return;
 				} else {
@@ -6064,7 +6064,7 @@ void QalculateWindow::calculateExpression(bool force, bool do_mathoperation, Mat
 			parsed_mstruct->set(*CALCULATOR->getRPNRegister(stack_index + 1));
 			CALCULATOR->calculateRPNRegister(stack_index + 1, 0, settings->evalops);
 		} else {
-			CALCULATOR->setRPNRegister(stack_index + 1, CALCULATOR->unlocalizeExpression(execute_str.empty() ? str : execute_str, settings->evalops.parse_options), 0, settings->evalops, parsed_mstruct, parsed_tostruct);
+			CALCULATOR->setRPNRegister(stack_index + 1, settings->unlocalizeExpression(execute_str.empty() ? str : execute_str, settings->evalops.parse_options), 0, settings->evalops, parsed_mstruct, parsed_tostruct);
 		}
 	} else if(settings->rpn_mode) {
 		stack_size = CALCULATOR->RPNStackSize();
@@ -6078,7 +6078,7 @@ void QalculateWindow::calculateExpression(bool force, bool do_mathoperation, Mat
 			if(f) CALCULATOR->calculateRPN(f, 0, settings->evalops, parsed_mstruct);
 			else CALCULATOR->calculateRPN(op, 0, settings->evalops, parsed_mstruct);
 		} else {
-			std::string str2 = CALCULATOR->unlocalizeExpression(execute_str.empty() ? str : execute_str, settings->evalops.parse_options);
+			std::string str2 = settings->unlocalizeExpression(execute_str.empty() ? str : execute_str, settings->evalops.parse_options);
 			transform_expression_for_equals_save(str2, settings->evalops.parse_options);
 			CALCULATOR->parseSigns(str2);
 			remove_blank_ends(str2);
@@ -6207,7 +6207,7 @@ void QalculateWindow::calculateExpression(bool force, bool do_mathoperation, Mat
 			else lastx = lastx_bak;
 		}
 	} else {
-		original_expression = CALCULATOR->unlocalizeExpression(execute_str.empty() ? str : execute_str, settings->evalops.parse_options);
+		original_expression = settings->unlocalizeExpression(execute_str.empty() ? str : execute_str, settings->evalops.parse_options);
 		transform_expression_for_equals_save(original_expression, settings->evalops.parse_options);
 		CALCULATOR->calculate(mstruct, original_expression, 0, settings->evalops, parsed_mstruct, parsed_tostruct);
 	}
@@ -6899,7 +6899,7 @@ void QalculateWindow::onExpressionChanged() {
 	CALCULATOR->beginTemporaryStopMessages();
 	bases_is_result = false;
 	std::string str = expressionEdit->toPlainText().toStdString();
-	str = CALCULATOR->unlocalizeExpression(str, eo.parse_options);
+	str = settings->unlocalizeExpression(str, eo.parse_options);
 	CALCULATOR->parseComments(str, eo.parse_options);
 	std::string stmp;
 	CALCULATOR->separateToExpression(str, stmp, eo);
@@ -7424,7 +7424,7 @@ void QalculateWindow::autoCalculateTimeout() {
 	if(do_calendars || do_bases) {
 		mauto.setAborted();
 	} else {
-		mauto = CALCULATOR->calculate(CALCULATOR->unlocalizeExpression(str, settings->evalops.parse_options), settings->evalops, &mauto_parsed, &mto);
+		mauto = CALCULATOR->calculate(settings->unlocalizeExpression(str, settings->evalops.parse_options), settings->evalops, &mauto_parsed, &mto);
 		if(mauto.isAborted() || CALCULATOR->aborted()) {
 			new_auto_aborted = current_status_expression.length();
 			mauto.setAborted();
@@ -7437,7 +7437,7 @@ void QalculateWindow::autoCalculateTimeout() {
 	} else {
 		if(settings->dual_approximation > 0 || po.base == BASE_DECIMAL) {
 			if(delay_complex) settings->evalops.complex_number_form = COMPLEX_NUMBER_FORM_RECTANGULAR;
-			calculate_dual_exact(mexact, &mauto, CALCULATOR->unlocalizeExpression(str, settings->evalops.parse_options), &mauto_parsed, settings->evalops, settings->dual_approximation < 0 ? AUTOMATIC_APPROXIMATION_AUTO : (settings->dual_approximation > 0 ? AUTOMATIC_APPROXIMATION_DUAL : AUTOMATIC_APPROXIMATION_OFF), 0, -1);
+			calculate_dual_exact(mexact, &mauto, settings->unlocalizeExpression(str, settings->evalops.parse_options), &mauto_parsed, settings->evalops, settings->dual_approximation < 0 ? AUTOMATIC_APPROXIMATION_AUTO : (settings->dual_approximation > 0 ? AUTOMATIC_APPROXIMATION_DUAL : AUTOMATIC_APPROXIMATION_OFF), 0, -1);
 			if(delay_complex && !mexact.isUndefined()) {
 				settings->evalops.complex_number_form = cnf;
 				if(settings->evalops.complex_number_form == COMPLEX_NUMBER_FORM_CIS) mexact.complexToCisForm(settings->evalops);
@@ -10229,7 +10229,7 @@ int MathSpinBox::valueFromText(const QString &text) const {
 	CALCULATOR->beginTemporaryStopMessages();
 	EvaluationOptions eo = settings->evalops;
 	eo.parse_options.base = 10;
-	CALCULATOR->calculate(&value, CALCULATOR->unlocalizeExpression(str, eo.parse_options), 100, eo);
+	CALCULATOR->calculate(&value, settings->unlocalizeExpression(str, eo.parse_options), 100, eo);
 	CALCULATOR->endTemporaryStopMessages();
 	return value.number().intValue();
 }
@@ -10632,7 +10632,7 @@ void QalculateWindow::insertFunction(MathFunction *f, QWidget *parent) {
 						if(use_current_result) {
 							m = auto_result.empty() ? *settings->current_result : mauto;
 						} else {
-							CALCULATOR->calculate(&m, CALCULATOR->unlocalizeExpression(seltext, settings->evalops.parse_options), 200, settings->evalops);
+							CALCULATOR->calculate(&m, settings->unlocalizeExpression(seltext, settings->evalops.parse_options), 200, settings->evalops);
 						}
 						if(!CALCULATOR->endTemporaryStopMessages() && m.isInteger()) {
 							bool overflow = false;
@@ -10646,7 +10646,7 @@ void QalculateWindow::insertFunction(MathFunction *f, QWidget *parent) {
 						if(use_current_result) {
 							m = auto_result.empty() ? *settings->current_result : mauto;
 						} else {
-							CALCULATOR->calculate(&m, CALCULATOR->unlocalizeExpression(seltext, settings->evalops.parse_options), 200, settings->evalops);
+							CALCULATOR->calculate(&m, settings->unlocalizeExpression(seltext, settings->evalops.parse_options), 200, settings->evalops);
 						}
 						if(!CALCULATOR->endTemporaryStopMessages() && m.isDateTime()) {
 							QDateTime d;

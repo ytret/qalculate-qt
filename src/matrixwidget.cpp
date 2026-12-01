@@ -165,7 +165,7 @@ void MatrixWidget::setMatrixString(const QString &str) {
 	if(str.isEmpty()) return;
 	MathStructure m;
 	CALCULATOR->beginTemporaryStopMessages();
-	CALCULATOR->parse(&m, CALCULATOR->unlocalizeExpression(str.toStdString(), settings->evalops.parse_options), settings->evalops.parse_options);
+	CALCULATOR->parse(&m, settings->unlocalizeExpression(str.toStdString(), settings->evalops.parse_options), settings->evalops.parse_options);
 	CALCULATOR->endTemporaryStopMessages();
 	setMatrix(m);
 }

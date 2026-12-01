@@ -42,7 +42,7 @@
 
 void fix_expression(std::string &str) {
 	ParseOptions pa = settings->evalops.parse_options; pa.base = 10;
-	str = CALCULATOR->unlocalizeExpression(str, pa);
+	str = settings->unlocalizeExpression(str, pa);
 	if(str.empty()) return;
 	size_t i = 0;
 	bool b = false;

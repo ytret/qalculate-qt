@@ -23,6 +23,7 @@
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QKeySequence>
+#include <QRegularExpression>
 #if (QT_VERSION >= QT_VERSION_CHECK(5, 10, 0))
 #	include <QScreen>
 #else
@@ -2007,9 +2008,35 @@ std::string QalculateQtSettings::localizeExpression(std::string str, bool unit_e
 
 std::string QalculateQtSettings::unlocalizeExpression(std::string str) {
 	ParseOptions pa = evalops.parse_options; pa.base = 10;
-	str = CALCULATOR->unlocalizeExpression(str, pa);
+	str = unlocalizeExpression(str, pa);
 	CALCULATOR->parseSigns(str);
 	return str;
+}
+
+std::string QalculateQtSettings::unlocalizeExpression(const std::string &str, const ParseOptions &po) {
+	// In bases 34 and above, x can be a digit rather than a prefix.
+	if(po.base < 2 || po.base >= 34 || str.find('_') == std::string::npos) {
+		return CALCULATOR->unlocalizeExpression(str, po);
+	}
+
+	// Skip quoted text and match complete groups of hexadecimal digits.
+	static const QRegularExpression groupedHex(
+		QStringLiteral(R"re("[^"]*(?:"|$)|'[^']*(?:'|$)|(?<![\p{L}\p{M}\p{N}_])(0[xX][0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)+)(?![\p{L}\p{M}\p{N}_]))re"));
+	const QString expression = QString::fromStdString(str);
+	auto matches = groupedHex.globalMatch(expression);
+	QString normalized;
+	decltype(expression.size()) copied = 0;
+	while(matches.hasNext()) {
+		const auto match = matches.next();
+		if(match.capturedStart(1) < 0) continue;
+		normalized += expression.mid(copied, match.capturedStart(1) - copied);
+		QString literal = match.captured(1);
+		normalized += literal.remove(QLatin1Char('_'));
+		copied = match.capturedEnd(1);
+	}
+	if(copied == 0) return CALCULATOR->unlocalizeExpression(str, po);
+	normalized += expression.mid(copied);
+	return CALCULATOR->unlocalizeExpression(normalized.toStdString(), po);
 }
 
 void QalculateQtSettings::updateMessagePrintOptions() {

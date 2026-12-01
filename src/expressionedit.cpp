@@ -2517,7 +2517,7 @@ void ExpressionEdit::showCurrentStatus() {
 			bool b_comp = false, is_approximate = false;
 			PrintOptions po = settings->printops;
 			po.is_approximate = &is_approximate;
-			std::string result = CALCULATOR->unlocalizeExpression(current_text, settings->evalops.parse_options);
+			std::string result = settings->unlocalizeExpression(current_text, settings->evalops.parse_options);
 			remove_spaces(current_text);
 			CALCULATOR->beginTemporaryStopMessages();
 			if(!settings->simplified_percentage) settings->evalops.parse_options.parsing_mode = (ParsingMode) (settings->evalops.parse_options.parsing_mode | PARSE_PERCENT_AS_ORDINARY_CONSTANT);
@@ -2957,7 +2957,7 @@ void ExpressionEdit::displayParseStatus(bool update, bool show_tooltip) {
 		settings->evalops.parse_options.unended_function = &mfunc;
 		if(cdata->current_from_struct) {cdata->current_from_struct->unref(); cdata->current_from_struct = NULL; cdata->current_from_units.clear(); cdata->current_from_categories.clear();}
 		if(!cursor.atEnd()) {
-			str_e = CALCULATOR->unlocalizeExpression(qtext.left(cursor.position()).toStdString(), settings->evalops.parse_options);
+			str_e = settings->unlocalizeExpression(qtext.left(cursor.position()).toStdString(), settings->evalops.parse_options);
 			bool b = CALCULATOR->separateToExpression(str_e, str_u, settings->evalops, false, true);
 			if(b) {pos = str_u.length(); pos_c = 'u';}
 			if(CALCULATOR->separateWhereExpression(str_e, str_w, settings->evalops)) {
@@ -2971,7 +2971,7 @@ void ExpressionEdit::displayParseStatus(bool update, bool show_tooltip) {
 				CALCULATOR->endTemporaryStopMessages();
 			}
 		} else {
-			str_e = CALCULATOR->unlocalizeExpression(text, settings->evalops.parse_options);
+			str_e = settings->unlocalizeExpression(text, settings->evalops.parse_options);
 			transform_expression_for_equals_save(str_e, settings->evalops.parse_options);
 			bool b = CALCULATOR->separateToExpression(str_e, str_u, settings->evalops, false, true);
 			b = CALCULATOR->separateWhereExpression(str_e, str_w, settings->evalops) || b;
@@ -3024,7 +3024,7 @@ void ExpressionEdit::displayParseStatus(bool update, bool show_tooltip) {
 			auto_calculable = 0;
 		}
 		if(!full_parsed) {
-			str_e = CALCULATOR->unlocalizeExpression(text, settings->evalops.parse_options);
+			str_e = settings->unlocalizeExpression(text, settings->evalops.parse_options);
 			transform_expression_for_equals_save(str_e, settings->evalops.parse_options);
 			last_is_space = is_in(SPACES, str_e[str_e.length() - 1]);
 			bool b_to = CALCULATOR->separateToExpression(str_e, str_u, settings->evalops, true, true);
@@ -3809,7 +3809,7 @@ bool ExpressionEdit::complete(MathStructure *mstruct_from, MathStructure *mstruc
 	std::vector<Unit*> from_units_bak = cdata->current_from_units;
 	std::vector<std::string> from_cats_bak = cdata->current_from_categories;
 	completionView->setColumnHidden(2, true);
-	if(mstruct_from || (menu && (cdata->current_from_struct || !contains_plot_or_save(CALCULATOR->unlocalizeExpression(toPlainText().toStdString(), settings->evalops.parse_options))))) {
+	if(mstruct_from || (menu && (cdata->current_from_struct || !contains_plot_or_save(settings->unlocalizeExpression(toPlainText().toStdString(), settings->evalops.parse_options))))) {
 		do_completion_signal = 1;
 		if(mstruct_from) {
 			cdata->current_from_struct = mstruct_from;
@@ -3824,7 +3824,7 @@ bool ExpressionEdit::complete(MathStructure *mstruct_from, MathStructure *mstruc
 			eo.complex_number_form = COMPLEX_NUMBER_FORM_RECTANGULAR;
 			eo.expand = -2;
 			MathStructure mparse;
-			if(!CALCULATOR->calculate(cdata->current_from_struct, CALCULATOR->unlocalizeExpression(toPlainText().toStdString(), eo.parse_options), 50, eo, &mparse)) cdata->current_from_struct->setAborted();
+			if(!CALCULATOR->calculate(cdata->current_from_struct, settings->unlocalizeExpression(toPlainText().toStdString(), eo.parse_options), 50, eo, &mparse)) cdata->current_from_struct->setAborted();
 			find_matching_units(*cdata->current_from_struct, &mparse, cdata->current_from_units);
 			cdata->current_from_categories.clear();
 		}
@@ -4267,7 +4267,7 @@ void ExpressionEdit::insertBrackets() {
 	if(cur.hasSelection()) {
 		int istart = cur.selectionStart();
 		int iend = cur.selectionEnd();
-		std::string str = CALCULATOR->unlocalizeExpression(toPlainText().mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
+		std::string str = settings->unlocalizeExpression(toPlainText().mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
 		cur.setPosition(istart);
 		cur.insertText("[");
 		iend++;
@@ -4353,7 +4353,7 @@ void ExpressionEdit::wrapSelection(const QString &text, bool insert_before, bool
 			}
 		}
 		setCursorWidth(0);
-		str = CALCULATOR->unlocalizeExpression(qstr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
+		str = settings->unlocalizeExpression(qstr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
 		if(insert_before || text.isEmpty()) {
 			cur.beginEditBlock();
 			cur.setPosition(istart);
@@ -4454,7 +4454,7 @@ void ExpressionEdit::smartParentheses(bool smart) {
 		if(!smart) {
 			istart = ipos;
 		} else if(iend != 0) {
-			std::string str = CALCULATOR->unlocalizeExpression(qexpr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
+			std::string str = settings->unlocalizeExpression(qexpr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
 			CALCULATOR->parseSigns(str);
 			bool right = (str.empty() || is_in(OPERATORS SPACES SEXADOT DOT LEFT_VECTOR_WRAP LEFT_PARENTHESIS COMMAS, str[str.length() - 1]));
 			if(!right) {
@@ -4465,7 +4465,7 @@ void ExpressionEdit::smartParentheses(bool smart) {
 				istart = iend;
 				iend = qexpr.length();
 				if(istart < iend) {
-					str = CALCULATOR->unlocalizeExpression(qexpr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
+					str = settings->unlocalizeExpression(qexpr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
 					CALCULATOR->parseSigns(str);
 					if(str.empty() || (is_in(OPERATORS SPACES SEXADOT DOT RIGHT_VECTOR_WRAP LEFT_PARENTHESIS RIGHT_PARENTHESIS COMMAS, str[0]) && str[0] != MINUS_CH)) {
 						iend = istart;
@@ -4475,7 +4475,7 @@ void ExpressionEdit::smartParentheses(bool smart) {
 		} else {
 			goto_start = true;
 			iend = qexpr.length();
-			std::string str = CALCULATOR->unlocalizeExpression(qexpr.mid(istart).toStdString(), settings->evalops.parse_options);
+			std::string str = settings->unlocalizeExpression(qexpr.mid(istart).toStdString(), settings->evalops.parse_options);
 			CALCULATOR->parseSigns(str);
 			if(str.empty() || (is_in(OPERATORS SPACES SEXADOT DOT RIGHT_VECTOR_WRAP LEFT_PARENTHESIS RIGHT_PARENTHESIS COMMAS, str[0]) && str[0] != MINUS_CH)) {
 				iend = istart;
@@ -4493,7 +4493,7 @@ void ExpressionEdit::smartParentheses(bool smart) {
 		return;
 	}
 	setCursorWidth(0);
-	std::string str = CALCULATOR->unlocalizeExpression(qexpr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
+	std::string str = settings->unlocalizeExpression(qexpr.mid(istart, iend - istart).toStdString(), settings->evalops.parse_options);
 	cur.setPosition(istart);
 	cur.insertText("(");
 	iend++;
@@ -5010,7 +5010,7 @@ bool ExpressionEdit::doChainMode(const QString &op) {
 		} else if(!cur.atEnd()) {
 			return false;
 		}
-		std::string str = CALCULATOR->unlocalizeExpression(toPlainText().toStdString(), settings->evalops.parse_options);
+		std::string str = settings->unlocalizeExpression(toPlainText().toStdString(), settings->evalops.parse_options);
 		remove_blanks(str);
 		if(str.empty() || str[0] == '/' || CALCULATOR->hasToExpression(str, true, settings->evalops) || CALCULATOR->hasWhereExpression(str, settings->evalops) || last_is_operator(str)) return false;
 		size_t par_n = 0, vec_n = 0;

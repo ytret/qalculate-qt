@@ -268,6 +268,7 @@ class QalculateQtSettings : QObject {
 		std::string replaceResultSeparators(std::string str);
 		std::string localizeExpression(std::string, bool unit_expression = false);
 		std::string unlocalizeExpression(std::string);
+		std::string unlocalizeExpression(const std::string&, const ParseOptions&);
 		bool loadWorkspace(const char *filename);
 		bool saveWorkspace(const char *filename);
 		QString workspaceTitle();
