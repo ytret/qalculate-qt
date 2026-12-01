@@ -15,6 +15,7 @@
 #endif
 
 #include <QCommandLineParser>
+#include <QCryptographicHash>
 #include <QApplication>
 #include <QObject>
 #include <QLockFile>
@@ -46,12 +47,23 @@ QTranslator translator, translator_qt, translator_qtbase;
 
 int main(int argc, char **argv) {
 
+	const std::string homedir = getLocalDir();
+	// Match the scope of the instance lock so a separate profile cannot
+	// replace this instance's activation socket.
+	const QByteArray profile = QDir::cleanPath(QString::fromStdString(homedir)).toUtf8();
+	QString serverName = QStringLiteral("qalculate-qt-") + QString::fromLatin1(
+		QCryptographicHash::hash(profile, QCryptographicHash::Sha256).toHex().left(32));
+#ifndef _WIN32
+	const QString runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+	if(!runtimeDir.isEmpty()) serverName = QDir(runtimeDir).filePath(serverName);
+#endif
+
 	// A shortcut activation needs only IPC when the main window already exists.
 	// Avoid loading the GUI platform, theme, translations, and single-instance lock.
 	if(argc == 2 && qstrcmp(argv[1], "--activate") == 0) {
 		QCoreApplication activationApp(argc, argv);
 		QLocalSocket socket;
-		socket.connectToServer("qalculate-qt");
+		socket.connectToServer(serverName);
 		if(socket.waitForConnected(100)) {
 			socket.write("a");
 			return socket.waitForBytesWritten(1000) ? 0 : 1;
@@ -171,7 +183,6 @@ int main(int argc, char **argv) {
 		return 0;
 	}
 
-	std::string homedir = getLocalDir();
 	recursiveMakeDir(homedir);
 	QLockFile lockFile(QString::fromStdString(buildPath(homedir, "qalculate-qt.lock")));
 	if(settings->allow_multiple_instances < 1 && !parser->isSet(nOption) && !lockFile.tryLock(100)) {
@@ -182,7 +193,7 @@ int main(int argc, char **argv) {
 				ami_changed = true;
 				if(settings->allow_multiple_instances) {
 					QLocalSocket socket;
-					socket.connectToServer("qalculate-qt");
+					socket.connectToServer(serverName);
 					if(socket.waitForConnected()) {
 						socket.write("+");
 						socket.waitForBytesWritten(3000);
@@ -199,7 +210,7 @@ int main(int argc, char **argv) {
 				QTextStream outStream(stdout);
 				outStream << QApplication::tr("%1 is already running.").arg(app.applicationDisplayName()) << '\n';
 				QLocalSocket socket;
-				socket.connectToServer("qalculate-qt");
+				socket.connectToServer(serverName);
 				if(socket.waitForConnected()) {
 					QString command;
 					if(!parser->value(fOption).isEmpty()) {
@@ -297,7 +308,7 @@ int main(int argc, char **argv) {
 		app.setFont(font);
 	}
 
-	QalculateWindow *win = new QalculateWindow();
+	QalculateWindow *win = new QalculateWindow(serverName);
 	if(parser->value(tOption).isEmpty()) {
 		win->updateWindowTitle(QString(), false, true);
 		title_modified = false;

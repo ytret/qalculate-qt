@@ -390,7 +390,7 @@ class QalculateTableWidget : public QTableWidget {
 	if(binary_bits <= 0) binary_bits = 64;\
 	else if(binary_bits > 32 && binary_bits % 32 != 0) binary_bits += (32 - binary_bits % 32);
 
-QalculateWindow::QalculateWindow() : QMainWindow() {
+QalculateWindow::QalculateWindow(const QString &serverName) : QMainWindow() {
 
 	init_in_progress = true;
 
@@ -960,9 +960,9 @@ QalculateWindow::QalculateWindow() : QMainWindow() {
 	addDockWidget(Qt::TopDockWidgetArea, rpnDock);
 	if(!settings->rpn_mode) rpnDock->hide();
 
-	QLocalServer::removeServer("qalculate-qt");
+	QLocalServer::removeServer(serverName);
 	server = new QLocalServer(this);
-	server->listen("qalculate-qt");
+	server->listen(serverName);
 	connect(server, SIGNAL(newConnection()), this, SLOT(serverNewConnection()));
 
 	mstruct = new MathStructure();

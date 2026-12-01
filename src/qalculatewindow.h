@@ -61,7 +61,7 @@ class QalculateWindow : public QMainWindow {
 
 	public:
 
-		QalculateWindow();
+		explicit QalculateWindow(const QString &serverName);
 		virtual ~QalculateWindow();
 
 		void setCommandLineParser(QCommandLineParser*);
