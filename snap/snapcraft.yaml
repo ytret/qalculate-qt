@@ -1,7 +1,7 @@
 name: qalculate-qt
 adopt-info: qalculate-qt
 title: Qalculate! (Qt)
-version: '5.13.0+ytret3'
+version: '5.13.0+ytret4'
 license: GPL-2.0+
 summary: The ultimate desktop calculator
 description: |

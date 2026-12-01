@@ -79,6 +79,11 @@
  </provides>
  <translation type="qt">qalculate-qt</translation>
  <releases>
+  <release version="5.13.0+ytret4" date="2026-12-01">
+   <description>
+    <p>Keep desktop shortcut activation working when running Qalculate! with separate settings profiles.</p>
+   </description>
+  </release>
   <release version="5.13.0+ytret3" date="2026-12-01">
    <description>
     <p>Accept underscores between digits in hexadecimal integer literals such as 0xdead_beef, including in vectors and matrices.</p>

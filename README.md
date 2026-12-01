@@ -21,20 +21,22 @@ In a terminal window in the top source code directory run
 
 The resulting executable is named `qalculate-qt`.
 
-## Fork release 5.13.0+ytret3
+## Fork release 5.13.0+ytret4
 
-This [fork of Qalculate! Qt](https://github.com/ytret/qalculate-qt) includes
-the desktop activation and expression focus fixes, the Number bases
-theme change fix, and fixes for history colors and toolbar icon contrast
-when changing the macOS appearance. This release adds underscore separators
-between digits in hexadecimal integer literals, including vector and matrix
-entries. For example, `0xdead_beef + 2 to hex` returns `0xDEADBEF1`.
-The release tag is `v5.13.0+ytret3`.
+This release gives each settings profile its own activation socket so opening
+or closing a separate profile cannot break the shortcut that focuses a running
+window. The release tag is `v5.13.0+ytret4`.
+
+The fork also includes desktop activation and expression focus fixes, the
+Number bases theme change fix, and fixes for history colors and toolbar icon
+contrast when changing the macOS appearance. Hexadecimal integer literals
+support underscore separators between digits, including in vectors and matrices.
+For example, `0xdead_beef + 2 to hex` returns `0xDEADBEF1`.
 
 Clone the fork and check out the release:
 
 ```sh
-git clone --branch v5.13.0+ytret3 https://github.com/ytret/qalculate-qt.git
+git clone --branch v5.13.0+ytret4 https://github.com/ytret/qalculate-qt.git
 cd qalculate-qt
 ```
 
@@ -53,7 +55,7 @@ QT_QPA_PLATFORM=offscreen /usr/local/bin/qalculate-qt --version
 ```
 
 Use `qmake6` instead of `qmake` to build with Qt 6. The version command should
-print `5.13.0+ytret3`. Installation includes the desktop entry, translations,
+print `5.13.0+ytret4`. Installation includes the desktop entry, translations,
 icons, and manual, with the executable at `/usr/local/bin/qalculate-qt`.
 The Snap recipe builds this checkout and keeps libqalculate at upstream 5.13.0.
 
@@ -78,7 +80,7 @@ make -j"$(sysctl -n hw.ncpu)"
 open qalculate-qt.app
 ```
 
-The version command should print `5.13.0+ytret3`. To install for your user,
+The version command should print `5.13.0+ytret4`. To install for your user,
 copy the bundle to `~/Applications`:
 
 ```sh
